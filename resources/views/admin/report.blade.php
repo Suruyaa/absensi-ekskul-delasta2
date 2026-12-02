@@ -212,7 +212,7 @@
                 <tr>
                     <td>{{ $index + 1 }}</td>
                     <td>{{ \Carbon\Carbon::parse($row->tanggal)->format('d-m-Y') }}</td>
-                    <td>{{ $row->waktu ?? $row->jam_masuk ?? $row->jam ?? ($row->created_at ? $row->created_at->format('H:i:s') : '-') }}</td>
+                    <td>{{ $row->waktu_scan ?? $row->waktu ?? $row->jam_masuk ?? $row->jam ?? ($row->created_at ? $row->created_at->format('H:i:s') : '-') }}</td>
                     <td style="text-align: left; font-weight: bold;">{{ $row->student->nama ?? 'Siswa Terhapus' }}</td>
                     <td>{{ $row->student->kelas ?? '-' }}</td>
                     <td>{{ $row->student->ekskul ?? '-' }}</td>

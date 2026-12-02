@@ -3,77 +3,41 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
 
 class AuthController extends Controller
 {
-    private string $usersStorageFile = 'registered_users.json';
-
-    private function loadPersistedUsers(): ?array
+    private function ensureDefaultUsers(): void
     {
-        if (!Storage::disk('local')->exists($this->usersStorageFile)) {
-            return null;
+        $defaults = [
+            [
+                'username' => 'admin',
+                'name'     => 'Admin Kesiswaan DELASTA',
+                'password' => 'admin123',
+                'role'     => 'Admin',
+                'ekskul'   => 'Semua Ekstrakurikuler',
+            ],
+            [
+                'username' => 'futsal',
+                'name'     => 'Coach Futsal Leopard',
+                'password' => 'futsal18',
+                'role'     => 'Pelatih',
+                'ekskul'   => 'Futsal',
+            ],
+        ];
+
+        foreach ($defaults as $data) {
+            User::firstOrCreate(
+                ['username' => $data['username']],
+                [
+                    'name'     => $data['name'],
+                    'password' => Hash::make($data['password']),
+                    'role'     => $data['role'],
+                    'ekskul'   => $data['ekskul'],
+                ]
+            );
         }
-
-        $decoded = json_decode(Storage::disk('local')->get($this->usersStorageFile), true);
-
-        return is_array($decoded) ? $decoded : null;
-    }
-
-    private function savePersistedUsers(array $users): void
-    {
-        Storage::disk('local')->put(
-            $this->usersStorageFile,
-            json_encode($users, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)
-        );
-    }
-
-    private function getUsers()
-    {
-        if (!session()->has('registered_users')) {
-            $persistedUsers = $this->loadPersistedUsers();
-
-            if ($persistedUsers !== null) {
-                session(['registered_users' => $persistedUsers]);
-            } else {
-                $defaultUsers = [
-                    'admin' => [
-                        'password' => 'admin123',
-                        'nama'     => 'Admin Kesiswaan DELASTA',
-                        'role'     => 'Admin',
-                        'ekskul'   => 'Semua Ekstrakurikuler'
-                    ],
-                    'futsal' => [
-                        'password' => 'futsal18',
-                        'nama'     => 'Coach Futsal Leopard',
-                        'role'     => 'Pelatih',
-                        'ekskul'   => 'Futsal'
-                    ],
-                ];
-                session(['registered_users' => $defaultUsers]);
-                $this->savePersistedUsers($defaultUsers);
-            }
-        }
-
-        // Tambahan sinkronisasi ke Database MySQL agar permanen saat di-hosting
-        $users = session('registered_users');
-        if (is_array($users)) {
-            foreach ($users as $uname => $data) {
-                User::firstOrCreate(
-                    ['username' => strtolower(trim((string) $uname))],
-                    [
-                        'name'     => $data['nama'] ?? $uname,
-                        'password' => Hash::make($data['password'] ?? '123456'),
-                        'role'     => $data['role'] ?? 'Pembina/Pelatih',
-                        'ekskul'   => $data['ekskul'] ?? 'Semua Ekstrakurikuler',
-                    ]
-                );
-            }
-        }
-
-        return $users;
     }
 
     public function showLogin()
@@ -86,13 +50,17 @@ class AuthController extends Controller
 
     public function processLogin(Request $request)
     {
-        $username = strtolower(trim($request->username));
-        $password = $request->password;
-        $users = $this->getUsers();
+        $request->validate([
+            'username' => 'required|string|max:50',
+            'password' => 'required|string',
+        ]);
 
-        // 1. Cek lewat Database MySQL terlebih dahulu (Permanen di Hosting)
+        $this->ensureDefaultUsers();
+
+        $username = strtolower(trim($request->username));
         $dbUser = User::where('username', $username)->first();
-        if ($dbUser && Hash::check($password, $dbUser->password)) {
+
+        if ($dbUser && Hash::check($request->password, $dbUser->password)) {
             session([
                 'user_logged_in' => true,
                 'user_id'        => $dbUser->id,
@@ -103,19 +71,6 @@ class AuthController extends Controller
             ]);
 
             return redirect('/')->with('success', 'Selamat datang kembali, ' . $dbUser->name . '!');
-        }
-
-        // 2. Fallback cek ke array session / file JSON lama
-        if (isset($users[$username]) && $users[$username]['password'] === $password) {
-            session([
-                'user_logged_in' => true,
-                'user_username'  => $username,
-                'user_nama'      => $users[$username]['nama'],
-                'user_role'      => $users[$username]['role'],
-                'user_ekskul'    => $users[$username]['ekskul'],
-            ]);
-
-            return redirect('/')->with('success', 'Selamat datang kembali, ' . $users[$username]['nama'] . '!');
         }
 
         return redirect()->back()->with('error', 'Username atau Password salah! Silakan periksa kembali.');
@@ -138,24 +93,14 @@ class AuthController extends Controller
             'ekskul'   => 'required|string',
         ]);
 
-        $username = strtolower(trim($request->username));
-        $users = $this->getUsers();
+        $this->ensureDefaultUsers();
 
-        if (isset($users[$username]) || User::where('username', $username)->exists()) {
+        $username = strtolower(trim($request->username));
+
+        if (User::where('username', $username)->exists()) {
             return redirect()->back()->with('error', 'Username tersebut sudah digunakan. Silakan pilih username lain.');
         }
 
-        $users[$username] = [
-            'password' => $request->password,
-            'nama'     => $request->nama,
-            'role'     => 'Pembina/Pelatih',
-            'ekskul'   => $request->ekskul
-        ];
-
-        session(['registered_users' => $users]);
-        $this->savePersistedUsers($users);
-
-        // Tambahan simpan permanen ke Database MySQL
         User::create([
             'username' => $username,
             'name'     => trim($request->nama),

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Scanner QR Code & Absen Manual - DELASTA</title>
-    <script src="https://rawgit.com/schmich/instascan-builds/master/instascan.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #333; }
         .container { max-width: 800px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
@@ -43,7 +43,7 @@
 
         <div class="scanner-container">
             <p style="font-weight: 600; color: #555;">Arahkan QR Code Kartu Siswa ke Kamera:</p>
-            <video id="preview"></video>
+            <div id="reader" style="width: 100%; max-width: 450px; margin: 0 auto;"></div>
         </div>
 
        <!-- Kotak Absen Manual: Filter Eskul & Pilih Siswa -->
@@ -93,18 +93,21 @@
         </div>
     </div>
 
-    <script src="https://rawgit.com/schmich/instascan-builds/master/instascan.min.js"></script>
     <script>
-        // 1. Script Kamera Scanner QR
-        let scanner = new Instascan.Scanner({ video: document.getElementById('preview') });
-        scanner.addListener('scan', function (content) {
+        // 1. Script Kamera Scanner QR (html5-qrcode)
+        let isProcessingScan = false;
+        const qrScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: { width: 250, height: 250 } }, false);
+        qrScanner.render(function (decodedText) {
+            if (isProcessingScan) return;
+            isProcessingScan = true;
+
             fetch("{{ route('attendance.store') }}", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                     "X-CSRF-TOKEN": "{{ csrf_token() }}"
                 },
-                body: JSON.stringify({ student_id: content })
+                body: JSON.stringify({ student_id: decodedText })
             })
             .then(response => response.json())
             .then(data => {
@@ -113,19 +116,13 @@
                     location.reload();
                 } else {
                     alert("Gagal: " + data.message);
+                    setTimeout(() => { isProcessingScan = false; }, 1500);
                 }
             })
-            .catch(err => alert("Terjadi kesalahan sistem saat memproses QR."));
-        });
-
-        Instascan.Camera.getCameras().then(function (cameras) {
-            if (cameras.length > 0) {
-                scanner.start(cameras[0]);
-            } else {
-                console.error('Kamera tidak ditemukan.');
-            }
-        }).catch(function (e) {
-            console.error(e);
+            .catch(() => {
+                alert("Terjadi kesalahan sistem saat memproses QR.");
+                setTimeout(() => { isProcessingScan = false; }, 1500);
+            });
         });
 
         // 2. Script Filter Nama Siswa Berdasarkan Ekstrakurikuler

@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use App\Models\Student;
 use App\Models\Attendance;
+use App\Models\Schedule;
 use Carbon\Carbon;
 
 class AttendanceController extends Controller
@@ -107,7 +108,7 @@ class AttendanceController extends Controller
         }
 
         $student = Student::findOrFail($id);
-        return view('admin.edit_student', compact('student'));
+        return view('admin.edit-student', compact('student'));
     }
 
     /**
@@ -170,17 +171,31 @@ class AttendanceController extends Controller
     /**
      * Helper untuk menyesuaikan kolom tabel attendances secara otomatis (aman dari perbedaan nama kolom)
      */
-    private function buildAttendancePayload(int $studentId, string $today, string $keterangan): array
+    private function buildAttendancePayload(Student $student, string $today, string $keterangan): array
     {
         $payload = [
-            'student_id' => $studentId,
+            'student_id' => $student->id,
             'tanggal'    => $today,
             'status'     => 'Hadir',
         ];
 
+        if (Schema::hasColumn('attendances', 'schedule_id')) {
+            $schedule = Schedule::firstOrCreate(
+                ['nama_ekskul' => $student->ekskul],
+                [
+                    'hari'        => Carbon::now()->locale('id')->isoFormat('dddd'),
+                    'jam_mulai'   => '13:00:00',
+                    'jam_selesai' => '15:00:00',
+                ]
+            );
+            $payload['schedule_id'] = $schedule->id;
+        }
+
         $nowTime = Carbon::now()->format('H:i:s');
 
-        if (Schema::hasColumn('attendances', 'waktu')) {
+        if (Schema::hasColumn('attendances', 'waktu_scan')) {
+            $payload['waktu_scan'] = $nowTime;
+        } elseif (Schema::hasColumn('attendances', 'waktu')) {
             $payload['waktu'] = $nowTime;
         } elseif (Schema::hasColumn('attendances', 'jam_masuk')) {
             $payload['jam_masuk'] = $nowTime;
@@ -200,7 +215,14 @@ class AttendanceController extends Controller
      */
     public function storeScan(Request $request)
     {
-        $studentId = trim($request->student_id);
+        if (!session()->has('user_logged_in')) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Sesi login tidak aktif. Silakan login terlebih dahulu.'
+            ], 401);
+        }
+
+        $studentId = trim((string) $request->student_id);
         $student = Student::find($studentId);
 
         if (!$student) {
@@ -222,7 +244,7 @@ class AttendanceController extends Controller
             ]);
         }
 
-        Attendance::create($this->buildAttendancePayload($student->id, $today, 'Scan QR Code'));
+        Attendance::create($this->buildAttendancePayload($student, $today, 'Scan QR Code'));
 
         return response()->json([
             'status' => 'success',
@@ -258,7 +280,7 @@ class AttendanceController extends Controller
             return redirect()->back()->with('error', $student->nama . ' sudah tercatat hadir hari ini!');
         }
 
-        Attendance::create($this->buildAttendancePayload($student->id, $today, 'Absen Manual'));
+        Attendance::create($this->buildAttendancePayload($student, $today, 'Absen Manual'));
 
         return redirect()->back()->with('success', 'Absen manual berhasil dicatat untuk ' . $student->nama . ' (' . $student->ekskul . ').');
     }
