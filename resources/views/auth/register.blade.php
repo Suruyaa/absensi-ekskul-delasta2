@@ -28,6 +28,10 @@
         .footer-link { text-align: center; margin-top: 20px; font-size: 13px; color: #64748b; }
         .footer-link a { color: #2563eb; font-weight: bold; text-decoration: none; }
         .footer-link a:hover { text-decoration: underline; }
+        @media (max-width: 480px) {
+            body { padding: 14px; }
+            .card { padding: 24px 20px; }
+        }
     </style>
 </head>
 <body>

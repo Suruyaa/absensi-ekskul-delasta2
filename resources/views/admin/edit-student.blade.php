@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Data Siswa - SMPN 18 Kota Tangerang</title>
     <style>
+        * { box-sizing: border-box; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f6f9; margin: 0; padding: 30px; color: #333; }
         .container { max-width: 600px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
         h2 { color: #1e3d59; text-align: center; margin-bottom: 20px; }
@@ -15,6 +16,11 @@
         .btn-submit { background: #007bff; width: 100%; margin-top: 10px; }
         .btn-submit:hover { background: #0056b3; }
         .back-link { display: block; text-align: center; margin-top: 15px; color: #666; text-decoration: none; font-weight: bold; }
+        @media (max-width: 768px) {
+            body { padding: 12px; }
+            .container { padding: 18px; }
+            h2 { font-size: 20px; }
+        }
     </style>
 </head>
 <body>

@@ -31,6 +31,10 @@
         .footer-link a:hover { text-decoration: underline; }
         
         .demo-box { margin-top: 20px; background: #f1f5f9; padding: 10px 15px; border-radius: 8px; font-size: 12px; color: #475569; border: 1px dashed #cbd5e1; }
+        @media (max-width: 480px) {
+            body { padding: 14px; }
+            .card { padding: 24px 20px; }
+        }
     </style>
 </head>
 <body>

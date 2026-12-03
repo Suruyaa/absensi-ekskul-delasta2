@@ -7,6 +7,8 @@
     <!-- Library QR Code Generator (HTTPS aman untuk hosting SSL) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
+        * { box-sizing: border-box; }
+        html, body { overflow-x: hidden; }
         body { 
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
             background-color: #1e3d59;
@@ -66,11 +68,11 @@
 
         .forms-wrapper {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
             gap: 20px;
             margin-bottom: 30px;
         }
-        .form-card { background: rgba(248, 250, 252, 0.95); border: 1px solid #cbd5e1; padding: 20px; border-radius: 10px; }
+        .form-card { background: rgba(248, 250, 252, 0.95); border: 1px solid #cbd5e1; padding: 20px; border-radius: 10px; min-width: 0; }
         .form-card h3 { margin-top: 0; color: #1e3d59; }
         .form-group { margin-bottom: 14px; }
         .form-group label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; }
@@ -81,8 +83,11 @@
 
         /* Filter Section Dropdown */
         .filter-section { background: rgba(226, 232, 240, 0.92); padding: 15px 20px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
-        .custom-dropdown { position: relative; width: 330px; user-select: none; }
-        .dropdown-btn { background: white; border: 2px solid #94a3b8; border-radius: 8px; padding: 10px 14px; font-weight: bold; color: #1e3d59; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .filter-controls { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; width: 100%; }
+        .filter-item { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .filter-search { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; }
+        .custom-dropdown { position: relative; width: 100%; max-width: 330px; user-select: none; }
+        .dropdown-btn { background: white; border: 2px solid #94a3b8; border-radius: 8px; padding: 10px 14px; font-weight: bold; color: #1e3d59; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
         .dropdown-btn:hover { border-color: #007bff; }
         .dropdown-content { display: none; position: absolute; top: 108%; left: 0; width: 100%; background: white; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 8px 25px rgba(0,0,0,0.15); max-height: 350px; overflow-y: auto; z-index: 999; }
         .dropdown-content.show { display: block; }
@@ -90,7 +95,8 @@
         .dropdown-item:hover { background: #eff6ff; color: #007bff; }
         .dropdown-item img, .dropdown-btn img { width: 30px; height: 30px; object-fit: contain; background: transparent; flex-shrink: 0; }
 
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; background: rgba(255, 255, 255, 0.95); }
+        .table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; background: rgba(255, 255, 255, 0.95); }
         th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: center; font-size: 13px; }
         th { background-color: #1e3d59; color: white; }
         tr:nth-child(even) { background-color: rgba(249, 249, 249, 0.95); }
@@ -99,8 +105,31 @@
         .qr-box canvas { display: none !important; }
         .qr-box img { display: block !important; margin: 0 auto; }
         
-        .badge-eskul { display: inline-flex; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 25px; font-weight: bold; color: #1e3d59; }
+        .badge-eskul { display: inline-flex; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 25px; font-weight: bold; color: #1e3d59; white-space: nowrap; }
         .badge-logo { width: 30px; height: 30px; object-fit: contain; background: transparent; }
+
+        @media (max-width: 768px) {
+            body { padding: 12px; background-attachment: scroll; }
+            .container { padding: 16px; border-radius: 12px; }
+            .header-school { flex-direction: column; text-align: center; gap: 10px; padding-bottom: 14px; }
+            .school-logos { justify-content: center; }
+            .school-logos img { width: 44px; height: 44px; }
+            .school-info h2 { font-size: 18px; line-height: 1.25; }
+            .school-subtitle { font-size: 12px; }
+            .nav-buttons { flex-direction: column; gap: 10px; margin-bottom: 20px; }
+            .nav-buttons > a, .nav-buttons > form, .nav-buttons .btn { width: 100%; display: block !important; }
+            .forms-wrapper { grid-template-columns: 1fr; gap: 14px; margin-bottom: 20px; }
+            .form-card { padding: 15px; }
+            .form-card h3 { font-size: 16px; line-height: 1.35; }
+            .filter-section { padding: 14px; gap: 10px; }
+            .filter-controls { flex-direction: column; align-items: stretch; gap: 12px; }
+            .filter-item, .filter-search { flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; width: 100%; }
+            .custom-dropdown { max-width: 100%; }
+            .dropdown-btn { font-size: 13px; padding: 10px 12px; }
+            #counterInfo { text-align: left !important; font-size: 14px !important; margin-top: 4px !important; }
+            table { min-width: 680px; }
+            th, td { padding: 8px 6px; font-size: 12px; }
+        }
     </style>
 </head>
 <body>
@@ -230,8 +259,8 @@
 
         <!-- Filter Ekstrakurikuler & Pencarian Nama Siswa -->
         <div class="filter-section">
-            <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap; width: 100%;">
-                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <div class="filter-controls">
+                <div class="filter-item">
                     <label><b>🔍 Filter Ekstrakurikuler:</b></label>
                     <div class="custom-dropdown" id="eskulDropdown">
                         <div class="dropdown-btn" onclick="toggleDropdown()">
@@ -254,7 +283,7 @@
                     </div>
                 </div>
 
-                <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 250px;">
+                <div class="filter-search">
                     <label><b>🔎 Cari Nama:</b></label>
                     <input type="text" id="searchStudentInput" class="form-control" placeholder="Ketik nama siswa..." onkeyup="filterTable()" style="background: white;">
                 </div>
@@ -266,6 +295,7 @@
         </div>
 
         <h3>Daftar Siswa & Kartu QR Ekstrakurikuler</h3>
+        <div class="table-responsive">
         <table id="studentTable">
             <thead>
                 <tr>
@@ -316,6 +346,7 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
     </div>
 
     <script>

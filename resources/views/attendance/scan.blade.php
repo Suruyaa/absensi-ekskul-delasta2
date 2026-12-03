@@ -6,6 +6,7 @@
     <title>Scanner QR Code & Absen Manual - DELASTA</title>
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <style>
+        * { box-sizing: border-box; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #333; }
         .container { max-width: 800px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
         h2, h3 { color: #1e3d59; text-align: center; margin-bottom: 5px; }
@@ -24,6 +25,13 @@
         .form-control { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
         .btn-submit { background: #28a745; color: white; border: none; padding: 12px; width: 100%; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; }
         .btn-submit:hover { background: #218838; }
+        @media (max-width: 768px) {
+            body { padding: 12px; }
+            .container { padding: 16px; }
+            h2 { font-size: 20px; }
+            h3 { font-size: 15px; }
+            .manual-box { padding: 15px !important; }
+        }
     </style>
 </head>
 <body>

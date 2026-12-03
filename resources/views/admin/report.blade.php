@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rekapitulasi Absensi - SMPN 18 Kota Tangerang</title>
     <style>
+        * { box-sizing: border-box; }
+        html, body { overflow-x: hidden; }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #1e3d59;
@@ -107,6 +109,12 @@
             font-size: 14px;
             background: white;
         }
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 8px;
+        }
         table {
             width: 100%;
             border-collapse: collapse;
@@ -132,6 +140,20 @@
             border-radius: 20px;
             font-weight: bold;
             font-size: 12px;
+        }
+        @media (max-width: 768px) {
+            body { padding: 12px; background-attachment: scroll; }
+            .container { padding: 16px; border-radius: 12px; }
+            .header-school { flex-direction: column; text-align: center; gap: 8px; }
+            .header-school img { width: 44px; height: 44px; }
+            .school-info h2 { font-size: 17px; line-height: 1.3; }
+            .nav-buttons { flex-direction: column; align-items: stretch; }
+            .nav-buttons > div { flex-direction: column; width: 100%; }
+            .btn { width: 100%; text-align: center; }
+            .filter-box { flex-direction: column; align-items: stretch; padding: 12px; }
+            .filter-group { min-width: 0; width: 100%; }
+            table { min-width: 680px; }
+            th, td { padding: 8px 6px; font-size: 12px; }
         }
         @media print {
             body { background: white; padding: 0; }
@@ -194,6 +216,7 @@
             Total Kehadiran Tercatat: {{ count($attendances) }} Data
         </div>
 
+        <div class="table-responsive">
         <table>
             <thead>
                 <tr>
@@ -226,6 +249,7 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
     </div>
 </body>
 </html>
