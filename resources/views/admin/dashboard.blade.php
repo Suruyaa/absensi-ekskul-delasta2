@@ -44,6 +44,7 @@
         }
         .school-logos { display: flex; gap: 12px; align-items: center; }
         .school-logos img { width: 55px; height: 55px; object-fit: contain; background: transparent; }
+        .school-logos img.logo-kis { width: auto; height: 34px; max-width: 110px; }
         .school-info { text-align: center; flex: 1; }
         .school-info h2 { color: #1e3d59; margin: 0; font-size: 22px; font-weight: 800; }
         .school-subtitle { color: #475569; margin-top: 4px; font-weight: 600; font-size: 13px; }
@@ -114,6 +115,7 @@
             .header-school { flex-direction: column; text-align: center; gap: 10px; padding-bottom: 14px; }
             .school-logos { justify-content: center; }
             .school-logos img { width: 44px; height: 44px; }
+            .school-logos img.logo-kis { width: auto; height: 28px; max-width: 95px; }
             .school-info h2 { font-size: 18px; line-height: 1.25; }
             .school-subtitle { font-size: 12px; }
             .nav-buttons { flex-direction: column; gap: 10px; margin-bottom: 20px; }
@@ -166,7 +168,7 @@
             </div>
             <div class="school-logos" style="gap: 10px;">
                 <img src="{{ asset('images/logos/logo_osis.png') }}" alt="Logo OSIS" onerror="this.style.display='none'">
-                <img src="{{ asset('images/logos/logo_kis.png') }}" alt="Logo KIS" onerror="this.style.display='none'">
+                <img src="{{ asset('images/logos/logo_kis.png') }}" class="logo-kis" alt="Logo KIS" onerror="this.style.display='none'">
             </div>
         </div>
 
