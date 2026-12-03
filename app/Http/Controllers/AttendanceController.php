@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use App\Models\Student;
 use App\Models\Attendance;
@@ -316,5 +317,90 @@ class AttendanceController extends Controller
         }
 
         abort(404, 'File report.blade.php belum ditemukan di folder resources/views/attendance/ maupun resources/views/admin/.');
+    }
+
+    /**
+     * Download backup database lengkap (.sql) khusus Admin untuk keperluan migrasi server
+     */
+    public function backupDatabase()
+    {
+        if (!session()->has('user_logged_in')) {
+            return redirect()->route('login');
+        }
+
+        if (strtolower((string) session('user_role')) !== 'admin') {
+            abort(403, 'Hanya Admin yang dapat mengunduh backup database.');
+        }
+
+        $dbName = config('database.connections.' . config('database.default') . '.database');
+        $filename = 'backup_' . preg_replace('/[^a-zA-Z0-9_-]/', '_', (string) $dbName) . '_' . Carbon::now()->format('Y-m-d_H-i-s') . '.sql';
+
+        return response()->streamDownload(function () use ($dbName) {
+            $pdo = DB::connection()->getPdo();
+            $skipDataTables = ['sessions', 'cache', 'cache_locks'];
+
+            echo "-- Backup Database Portal Absensi DELASTA\n";
+            echo "-- Database: `{$dbName}`\n";
+            echo "-- Generated: " . Carbon::now()->toDateTimeString() . " (" . config('app.timezone') . ")\n\n";
+            echo "SET SQL_MODE = \"NO_AUTO_VALUE_ON_ZERO\";\n";
+            echo "SET FOREIGN_KEY_CHECKS = 0;\n";
+            echo "SET NAMES utf8mb4;\n\n";
+
+            $tables = DB::select("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'");
+            foreach ($tables as $tableObj) {
+                $tableArr = array_values((array) $tableObj);
+                $table = $tableArr[0];
+
+                $createRow = DB::select("SHOW CREATE TABLE `{$table}`");
+                $createArr = (array) $createRow[0];
+                $createSql = $createArr['Create Table'] ?? array_values($createArr)[1];
+
+                echo "-- --------------------------------------------------------\n";
+                echo "-- Table structure for `{$table}`\n";
+                echo "-- --------------------------------------------------------\n";
+                echo "DROP TABLE IF EXISTS `{$table}`;\n";
+                echo $createSql . ";\n\n";
+
+                if (in_array($table, $skipDataTables, true)) {
+                    continue;
+                }
+
+                $rows = DB::table($table)->cursor();
+                $batch = [];
+                $columnsSql = null;
+
+                foreach ($rows as $row) {
+                    $rowArr = (array) $row;
+                    if ($columnsSql === null) {
+                        $cols = array_map(fn ($c) => "`{$c}`", array_keys($rowArr));
+                        $columnsSql = implode(', ', $cols);
+                    }
+
+                    $vals = array_map(function ($v) use ($pdo) {
+                        if ($v === null) {
+                            return 'NULL';
+                        }
+                        return $pdo->quote((string) $v);
+                    }, array_values($rowArr));
+
+                    $batch[] = '(' . implode(', ', $vals) . ')';
+
+                    if (count($batch) >= 100) {
+                        echo "INSERT INTO `{$table}` ({$columnsSql}) VALUES\n" . implode(",\n", $batch) . ";\n";
+                        $batch = [];
+                    }
+                }
+
+                if (!empty($batch)) {
+                    echo "INSERT INTO `{$table}` ({$columnsSql}) VALUES\n" . implode(",\n", $batch) . ";\n";
+                }
+
+                echo "\n";
+            }
+
+            echo "SET FOREIGN_KEY_CHECKS = 1;\n";
+        }, $filename, [
+            'Content-Type' => 'application/sql; charset=UTF-8',
+        ]);
     }
 }

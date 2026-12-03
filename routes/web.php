@@ -24,3 +24,4 @@ Route::get('/scan', [AttendanceController::class, 'scanPage'])->name('attendance
 Route::post('/scan', [AttendanceController::class, 'storeScan'])->name('attendance.store');
 Route::post('/scan/manual', [AttendanceController::class, 'storeManual'])->name('attendance.manual');
 Route::get('/report', [AttendanceController::class, 'report'])->name('attendance.report');
+Route::get('/backup/database', [AttendanceController::class, 'backupDatabase'])->name('backup.database');

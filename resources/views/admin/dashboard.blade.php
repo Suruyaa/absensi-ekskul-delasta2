@@ -55,6 +55,8 @@
         .btn-scan:hover { background: #218838; }
         .btn-report { background: #007bff; }
         .btn-report:hover { background: #0056b3; }
+        .btn-backup { background: #6f42c1; }
+        .btn-backup:hover { background: #59339d; }
         .btn-logout { background: #dc3545; }
         .btn-logout:hover { background: #c82333; }
         .btn-submit { background: #1e3d59; width: 100%; margin-top: 10px; padding: 12px; }
@@ -184,6 +186,9 @@
         <div class="nav-buttons">
             <a href="{{ route('attendance.scan') }}" class="btn btn-scan">📷 Buka Kamera Scanner</a>
             <a href="{{ route('attendance.report') }}" class="btn btn-report">📊 Rekap Absen</a>
+            @if(strtolower((string) session('user_role')) === 'admin')
+                <a href="{{ route('backup.database') }}" class="btn btn-backup">💾 Backup Database (.sql)</a>
+            @endif
             
             <form action="{{ route('logout') }}" method="POST" style="display: inline;">
                 @csrf
