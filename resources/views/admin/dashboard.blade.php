@@ -327,7 +327,7 @@
                     <td>
                         <div class="qr-box">
                             <div id="qrcode-{{ $student->id }}" class="qr-generator" data-id="{{ $student->id }}"></div>
-                            <button type="button" class="btn-download" data-id="{{ $student->id }}" data-nama="{{ $student->nama }}" onclick="downloadQREl(this)">📥 Download QR</button>
+                            <button type="button" class="btn-download" data-id="{{ $student->id }}" data-nama="{{ $student->nama }}" data-kelas="{{ $student->kelas }}" data-ekskul="{{ $student->ekskul }}" onclick="downloadQREl(this)">📥 Download QR</button>
                         </div>
                     </td>
                     <td>
@@ -435,35 +435,100 @@
         function downloadQREl(el) {
             downloadQR(
                 el.getAttribute('data-id'),
-                el.getAttribute('data-nama')
+                el.getAttribute('data-nama') || 'Siswa',
+                el.getAttribute('data-kelas') || '-',
+                el.getAttribute('data-ekskul') || '-'
             );
         }
 
-        function downloadQR(id, nama) {
+        function downloadQR(id, nama, kelas, ekskul) {
+            const tempContainer = document.createElement('div');
+            tempContainer.style.position = 'fixed';
+            tempContainer.style.left = '-9999px';
+            tempContainer.style.top = '-9999px';
+            document.body.appendChild(tempContainer);
+
+            new QRCode(tempContainer, {
+                text: String(id),
+                width: 960,
+                height: 960,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
             setTimeout(() => {
-                let qrContainer = document.getElementById("qrcode-" + id);
-                let img = qrContainer.querySelector("img");
-                let canvas = qrContainer.querySelector("canvas");
+                const qrCanvas = tempContainer.querySelector('canvas');
+                const qrImg = tempContainer.querySelector('img');
 
-                let imageUrl = "";
-                if (img && img.src) {
-                    imageUrl = img.src;
-                } else if (canvas) {
-                    imageUrl = canvas.toDataURL("image/png");
-                }
+                const renderAndSave = (sourceEl) => {
+                    const cardW = 1200;
+                    const cardH = 1520;
+                    const out = document.createElement('canvas');
+                    out.width = cardW;
+                    out.height = cardH;
+                    const ctx = out.getContext('2d');
 
-                if (imageUrl) {
-                    let cleanName = nama.replace(/[^a-zA-Z0-9]/g, '_');
-                    let downloadLink = document.createElement("a");
-                    downloadLink.href = imageUrl;
-                    downloadLink.download = "QR_Card_" + cleanName + ".png";
+                    // Background kartu putih
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, cardW, cardH);
+
+                    // Header biru DELASTA
+                    ctx.fillStyle = '#1e3d59';
+                    ctx.fillRect(0, 0, cardW, 184);
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.textAlign = 'center';
+                    ctx.font = 'bold 52px "Segoe UI", Arial, sans-serif';
+                    ctx.fillText('KARTU ABSENSI QR - DELASTA', cardW / 2, 84);
+                    ctx.font = '600 36px "Segoe UI", Arial, sans-serif';
+                    ctx.fillStyle = '#dbeafe';
+                    ctx.fillText('SMPN 18 KOTA TANGERANG', cardW / 2, 144);
+
+                    // QR Code tajam 960x960 dengan quiet zone lega
+                    ctx.imageSmoothingEnabled = false;
+                    ctx.drawImage(sourceEl, 120, 244, 960, 960);
+
+                    // Nama, Kelas & Ekskul di bawah QR
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = 'bold 52px "Segoe UI", Arial, sans-serif';
+                    const displayName = nama.length > 32 ? nama.slice(0, 32) + '...' : nama;
+                    ctx.fillText(displayName, cardW / 2, 1300);
+
+                    ctx.fillStyle = '#334155';
+                    ctx.font = '600 40px "Segoe UI", Arial, sans-serif';
+                    ctx.fillText(`Kelas ${kelas}  •  ${ekskul}`, cardW / 2, 1376);
+
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '32px "Segoe UI", Arial, sans-serif';
+                    ctx.fillText(`ID Siswa: #${id}`, cardW / 2, 1444);
+
+                    // Border tipis kartu
+                    ctx.strokeStyle = '#cbd5e1';
+                    ctx.lineWidth = 8;
+                    ctx.strokeRect(4, 4, cardW - 8, cardH - 8);
+
+                    const cleanName = nama.replace(/[^a-zA-Z0-9]/g, '_');
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = out.toDataURL('image/png');
+                    downloadLink.download = `QR_Card_${cleanName}.png`;
                     document.body.appendChild(downloadLink);
                     downloadLink.click();
                     document.body.removeChild(downloadLink);
+                    document.body.removeChild(tempContainer);
+                };
+
+                if (qrCanvas) {
+                    renderAndSave(qrCanvas);
+                } else if (qrImg && qrImg.complete && qrImg.naturalWidth > 0) {
+                    renderAndSave(qrImg);
+                } else if (qrImg) {
+                    qrImg.onload = () => renderAndSave(qrImg);
                 } else {
+                    document.body.removeChild(tempContainer);
                     alert("Gagal mendownload QR Code.");
                 }
-            }, 300);
+            }, 150);
         }
     </script>
 
